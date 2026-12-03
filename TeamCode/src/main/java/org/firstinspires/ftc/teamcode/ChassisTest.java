@@ -1,12 +1,17 @@
 package org.firstinspires.ftc.teamcode;
 
+import com.acmerobotics.dashboard.FtcDashboard;
+import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.TouchSensor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 @TeleOp(name = "Chassis Test", group = "Test")
+@Disabled
 public class ChassisTest extends LinearOpMode {
 
     private final ElapsedTime runtime = new ElapsedTime();
@@ -16,6 +21,8 @@ public class ChassisTest extends LinearOpMode {
     private DcMotor backLeftDrive = null;
     private DcMotor backRightDrive = null;
 
+    private TouchSensor limitSwitch;
+
     @Override
     public void runOpMode() {
 
@@ -23,6 +30,8 @@ public class ChassisTest extends LinearOpMode {
         frontRightDrive = hardwareMap.get(DcMotor.class, "rightFront");
         backLeftDrive = hardwareMap.get(DcMotor.class, "leftBack");
         backRightDrive = hardwareMap.get(DcMotor.class, "rightBack");
+
+        limitSwitch = hardwareMap.get(TouchSensor.class, "touch");
 
         frontLeftDrive.setDirection(DcMotorSimple.Direction.FORWARD);
         frontRightDrive.setDirection(DcMotorSimple.Direction.REVERSE);
@@ -71,6 +80,15 @@ public class ChassisTest extends LinearOpMode {
             telemetry.addData("Status:", "Run Time: " + runtime.toString());
             telemetry.addData("Front left/Right", "%4.2f, %4.2f", frontLeftPower, frontRightPower);
             telemetry.addData("Back  left/Right", "%4.2f, %4.2f", backLeftPower, backRightPower);
+
+            TelemetryPacket packet = new TelemetryPacket();
+            packet.put("Front Left Power", frontLeftPower);
+            packet.put("Front Right Power", frontRightPower);
+            packet.put("Back Left Power", backLeftPower);
+            packet.put("Back Right Power", backRightPower);
+            packet.put("Pressed?", limitSwitch.isPressed());
+            FtcDashboard.getInstance().sendTelemetryPacket(packet);
+
             telemetry.update();
         }
     }
